@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>File Format Match Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    .container {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 30px;
+    }
+    .list {
+      width: 40%;
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .item {
+      padding: 10px;
+      margin: 8px 0;
+      border: 2px solid #ddd;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .item:hover {
+      background: #f0f8ff;
+    }
+    .correct {
+      background: #c8e6c9 !important;
+      border-color: #2e7d32;
+      color: #2e7d32;
+      cursor: default;
+    }
+    .wrong {
+      background: #ffcdd2 !important;
+      border-color: #c62828;
+      color: #c62828;
+    }
+    #result {
+      text-align: center;
+      margin-top: 20px;
+      font-weight: bold;
+    }
+    #resetBtn {
+      display: none;
+      margin: 20px auto;
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 6px;
+      background: #1976d2;
+      color: white;
+      cursor: pointer;
+    }
+    #resetBtn:hover {
+      background: #0d47a1;
+    }
+    #nameInput {
+      display: block;
+      margin: 0 auto 20px auto;
+      padding: 8px;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <h1>File Format Match</h1>
+  <p style="text-align:center">Enter your name, then click a <b>file format or term</b> and match it with its correct <b>use case</b>.</p>
+  <input type="text" id="nameInput" placeholder="Enter your name (First Last)">
+
+  <div class="container">
+    <div class="list" id="words"></div>
+    <div class="list" id="definitions"></div>
+  </div>
+
+  <div id="result"></div>
+  <button id="resetBtn">Play Again</button>
+
+  <script>
+    const pairs = [
+      { word: "JPG", def: "Photos on websites" },
+      { word: "PNG", def: "Logos with transparent background" },
+      { word: "AI", def: "Scalable graphics for print" },
+      { word: "PSD", def: "Editable layered images" },
+      { word: "PDF", def: "Sharing documents with images" },
+      { word: "GIF", def: "Short animations online" },
+      { word: "EPS", def: "Professional print graphics" },
+      { word: "TIF", def: "High-quality print photos" },
+      { word: "DPI", def: "Dots Per Inch: Measures image resolution." },
+      { word: "300 DPI", def: "High resolution for printing; images look sharp on paper." },
+      { word: "72 DPI", def: "Lower resolution for screens; images load faster on websites but are not suitable for print." },
+      { word: "Raster Images", def: "Made of pixels; examples are JPG, PNG, GIF. Lose quality when scaled up." },
+      { word: "Vector Images", def: "Made of paths and shapes; examples are AI, EPS, SVG. Can scale infinitely without losing quality." }
+    ];
+
+    let selectedWord = null;
+    let score = 0;
+    let wrongAttempts = 0;
+    let matchedCount = 0;
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function startGame() {
+      score = 0;
+      wrongAttempts = 0;
+      matchedCount = 0;
+      selectedWord = null;
+      document.getElementById('result').innerHTML = "";
+      document.getElementById('resetBtn').style.display = "none";
+
+      let wordsContainer = document.getElementById('words');
+      let defsContainer = document.getElementById('definitions');
+      wordsContainer.innerHTML = "";
+      defsContainer.innerHTML = "";
+
+      let shuffledWords = shuffle([...pairs]);
+      let shuffledDefs = shuffle([...pairs]);
+
+      shuffledWords.forEach(p => {
+        let div = document.createElement('div');
+        div.className = 'item';
+        div.dataset.match = p.word;
+        div.textContent = p.word;
+        wordsContainer.appendChild(div);
+      });
+
+      shuffledDefs.forEach(p => {
+        let div = document.createElement('div');
+        div.className = 'item';
+        div.dataset.id = p.word;
+        div.textContent = p.def;
+        defsContainer.appendChild(div);
+      });
+
+      addListeners();
+    }
+
+    function addListeners() {
+      document.querySelectorAll('#words .item').forEach(word => {
+        word.addEventListener('click', () => {
+          if (word.classList.contains('correct')) return;
+          selectedWord = word;
+          document.querySelectorAll('#words .item').forEach(w => w.style.background='');
+          word.style.background = '#bbdefb';
+        });
+      });
+
+      document.querySelectorAll('#definitions .item').forEach(def => {
+        def.addEventListener('click', () => {
+          if (!selectedWord) return;
+          if (selectedWord.dataset.match === def.dataset.id) {
+            selectedWord.classList.add('correct');
+            def.classList.add('correct');
+            selectedWord.style.background='';
+            def.style.background='';
+            selectedWord = null;
+            score++;
+            matchedCount++;
+            if (matchedCount === pairs.length) {
+              let studentName = document.getElementById('nameInput').value || "Student";
+              document.getElementById('result').innerHTML = `${studentName}, you finished!<br>Score: ${score}/${pairs.length}<br>Wrong Attempts: ${wrongAttempts}<br><br>📸 Take a screenshot of this result and turn it in.<br>Save it as: <b>LastName-FirstName-MatchGame.png</b>`;
+              document.getElementById('resetBtn').style.display = "block";
+            }
+          } else {
+            def.classList.add('wrong');
+            wrongAttempts++;
+            setTimeout(() => def.classList.remove('wrong'), 800);
+          }
+        });
+      });
+    }
+
+    document.getElementById('resetBtn').addEventListener('click', startGame);
+
+    startGame();
+  </script>
+</body>
+</html>
